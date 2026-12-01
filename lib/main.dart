@@ -11,10 +11,13 @@ const List<IconData> tabIcons = [
   Icons.list,
 ];
 
+// Layer 1 · Entry point: runApp() makes MyApp the root of the widget tree.
 void main() {
   runApp(MyApp());
 }
 
+// Layer 2 · App shell: stateless, it only wires MaterialApp (theming and
+// navigation) to DefaultTabController. Starter length: 3 became tabNames.length.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -32,6 +35,8 @@ class MyApp extends StatelessWidget {
   }
 }
 
+// Layer 3 · Widget vs. State split: this class is the immutable blueprint;
+// the State class below is the long-lived memory that survives rebuilds.
 class _TabsNonScrollableDemo extends StatefulWidget {
   @override
   __TabsNonScrollableDemoState createState() => __TabsNonScrollableDemoState();
@@ -39,10 +44,16 @@ class _TabsNonScrollableDemo extends StatefulWidget {
 
 class __TabsNonScrollableDemoState extends State<_TabsNonScrollableDemo>
     with SingleTickerProviderStateMixin, RestorationMixin {
+  // Layer 4 · Mixins & fields: the ticker mixin supplies vsync for the
+  // controller's animation; RestorationMixin + RestorableInt remember the
+  // selected tab if the OS kills the app in the background.
   late TabController _tabController;
 
   final RestorableInt tabIndex = RestorableInt(0);
 
+  // Layer 5 · Restoration lifecycle: restorationId is the key for the saved
+  // data; restoreState() re-registers tabIndex and syncs it onto the controller.
+  // On first launch tabIndex is just its default, RestorableInt(0).
   @override
   String get restorationId => 'tab_non_scrollable_demo';
 
@@ -52,6 +63,8 @@ class __TabsNonScrollableDemoState extends State<_TabsNonScrollableDemo>
     _tabController.index = tabIndex.value;
   }
 
+  // Layer 6 · Setup & teardown: initState() runs once before the first build,
+  // so it creates the controller; dispose() releases everything initState made.
   @override
   void initState() {
     super.initState();
@@ -74,6 +87,9 @@ class __TabsNonScrollableDemoState extends State<_TabsNonScrollableDemo>
     super.dispose();
   }
 
+  // Layer 7 · Declarative build: UI = f(state). Everything from In-Class 01b
+  // (4 tabs, per-tab colors, dialog, images, input, snackbar, cards, bottom
+  // bar) is described here and rebuilt whenever setState() runs.
   @override
   Widget build(BuildContext context) {
     final tabs = tabNames;
